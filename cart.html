@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина — RIFT SHOP</title>
+  <style>
+    :root {
+      --w: #ffffff;
+      --b: #0a0a0a;
+      --g: #8a8a8a;
+      --line: #0a0a0a1a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--w);
+      color: var(--b);
+      line-height: 1.55;
+      overflow-x: hidden;
+      animation: pageIn .7s ease both;
+    }
+    @keyframes pageIn { from { opacity: 0; } }
+    ::selection { background: var(--b); color: var(--w); }
+    .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    section { padding: 80px 6vw; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+
+    
+    header {
+      position: sticky;
+      top: 0; z-index: 60;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--b); }
+    .brand svg { width: 26px; height: 26px; }
+    .brand b { font-size: 17px; letter-spacing: 4px; font-weight: 800; }
+    nav { display: flex; gap: 30px; align-items: center; }
+    nav a {
+      color: var(--g);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding-bottom: 3px;
+      border-bottom: 1.5px solid transparent;
+      transition: .2s;
+    }
+    nav a:hover { color: var(--b); }
+    nav a.act { color: var(--b); border-color: var(--b); }
+    
+    .cart-link { position: relative; }
+    .cart-link .cnt {
+      position: absolute;
+      top: -8px; right: -14px;
+      min-width: 18px; height: 18px;
+      border-radius: 9px;
+      background: var(--b);
+      color: var(--w);
+      font-size: 10px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+      font-family: 'Consolas', monospace;
+    }
+    .burger { display: none; background: none; border: 1px solid var(--b); width: 44px; height: 40px; font-size: 17px; }
+
+    .head { margin-bottom: 44px; }
+    .head small { font-family: 'Consolas', monospace; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--g); }
+    .head h2 { font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; text-transform: uppercase; line-height: 1.05; margin-top: 10px; }
+
+    
+    .cart-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    
+    .c-item {
+      display: grid;
+      grid-template-columns: 130px 1fr auto;
+      gap: 22px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+      animation: rowIn .4s ease both;
+    }
+    @keyframes rowIn { from { opacity: 0; transform: translateY(14px); } }
+    .c-item.gone {
+      opacity: 0;
+      transform: translateX(40px);
+      transition: .4s ease;
+      pointer-events: none;
+    }
+    .c-ph {
+      width: 130px; height: 150px;
+      background: #efefef;
+      overflow: hidden;
+      position: relative;
+    }
+    .c-ph img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(1) contrast(1.05);
+    }
+    .c-ph.nopic {
+      background: radial-gradient(ellipse at 45% 60%, #4a4a4a, #101010 72%);
+    }
+    .c-ph.nopic::after {
+      content: "si";
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      font-family: 'Consolas', monospace;
+      font-size: 13px; letter-spacing: 4px;
+      color: #ffffff4d;
+      text-transform: uppercase;
+    }
+    .c-info b { font-size: 16px; letter-spacing: 1px; display: block; }
+    .c-info .sub { font-size: 13px; color: var(--g); margin: 4px 0 14px; }
+    .c-info .one { font-family: 'Consolas', monospace; font-size: 14px; color: var(--g); }
+
+    
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--b);
+      margin-top: 12px;
+    }
+    .qty button {
+      width: 36px; height: 36px;
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      transition: .2s;
+      font-family: inherit;
+    }
+    .qty button:hover { background: var(--b); color: var(--w); }
+    .qty span {
+      min-width: 40px;
+      text-align: center;
+      font-family: 'Consolas', monospace;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .c-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .c-sum {
+      font-family: 'Consolas', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .c-del {
+      background: none;
+      border: none;
+      color: var(--g);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: .2s;
+      font-family: inherit;
+    }
+    .c-del:hover { color: #000; border-color: #000; }
+
+    
+    .empty-cart {
+      text-align: center;
+      padding: 80px 0;
+      display: none;
+    }
+    .empty-cart .big {
+      font-family: 'Consolas', monospace;
+      font-size: 13px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--g);
+      margin-bottom: 18px;
+    }
+    .empty-cart h3 {
+      font-size: clamp(26px, 4vw, 44px);
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    
+    .summary {
+      background: var(--b);
+      color: var(--w);
+      padding: 38px;
+      position: sticky;
+      top: 110px;
+    }
+    .summary .s-tit {
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #9a9a9a;
+      margin-bottom: 26px;
+      font-family: 'Consolas', monospace;
+    }
+    .s-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px dashed #ffffff22;
+      font-size: 14px;
+    }
+    .s-row span:last-child { font-family: 'Consolas', monospace; }
+    .s-row.total {
+      border-bottom: none;
+      padding-top: 20px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .s-row.total span:last-child { font-size: 26px; }
+
+    
+    .promo { display: flex; gap: 8px; margin: 22px 0 6px; }
+    .promo input {
+      flex: 1;
+      background: transparent;
+      border: 1px solid #ffffff30;
+      color: var(--w);
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+      font-family: 'Consolas', monospace;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .promo input:focus { border-color: var(--w); }
+    .promo input.err { border-color: #ff6b6b; }
+    .promo button {
+      background: var(--w);
+      color: var(--b);
+      border: none;
+      padding: 0 20px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .promo button:hover { background: #dcdcdc; }
+    .promo-msg { font-size: 12px; min-height: 18px; margin-bottom: 14px; }
+    .promo-msg.ok { color: #9be89b; }
+    .promo-msg.err { color: #ff8f8f; }
+
+    .checkout {
+      width: 100%;
+      background: var(--w);
+      color: var(--b);
+      border: none;
+      padding: 18px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: .25s;
+      font-family: inherit;
+    }
+    .checkout:hover { background: #dcdcdc; }
+
+    
+    .order-form {
+      margin-top: 22px;
+      border-top: 1px solid #ffffff22;
+      padding-top: 22px;
+      display: grid;
+      gap: 16px;
+    }
+    .order-form label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #9a9a9a;
+    }
+    .order-form input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid #ffffff30;
+      color: var(--w);
+      font-size: 16px;
+      padding: 8px 2px;
+      outline: none;
+      font-family: inherit;
+    }
+    .order-form input:focus { border-color: var(--w); }
+    .order-form input.err { border-color: #ff6b6b; }
+    .hint { font-size: 11px; color: #ff8f8f; display: none; }
+    .hint.show { display: block; }
+    .order-ok {
+      display: none;
+      text-align: center;
+      padding: 16px 0 4px;
+      font-size: 14px;
+      color: #9be89b;
+      letter-spacing: 1px;
+    }
+    .order-ok.show { display: block; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1); }
+    .reveal.vis { opacity: 1; transform: none; }
+
+    
+    #toast {
+      position: fixed;
+      bottom: 26px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--b);
+      color: var(--w);
+      padding: 14px 28px;
+      font-size: 14px;
+      opacity: 0;
+      transition: .35s;
+      z-index: 100;
+      white-space: nowrap;
+      border: 1px solid #ffffff2a;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 30px 6vw;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--g);
+      letter-spacing: 1px;
+    }
+    footer b { color: var(--b); letter-spacing: 4px; }
+
+    nav.mob {
+      display: none;
+      position: fixed; inset: 0;
+      background: var(--w);
+      z-index: 90;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    nav.mob.open { display: flex; }
+    nav.mob a { color: var(--b); text-decoration: none; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    nav.mob .close { position: absolute; top: 26px; right: 26px; font-size: 28px; background: none; border: none; }
+
+    @media (max-width: 900px) {
+      nav { display: none; }
+      .burger { display: block; }
+      .cart-grid { grid-template-columns: 1fr; }
+      .summary { position: static; }
+      .c-item { grid-template-columns: 90px 1fr; }
+      .c-ph { width: 90px; height: 110px; }
+      .c-right { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="16" cy="16" r="13"/>
+        <path d="M16 6 L19 16 L16 26 L13 16 Z" fill="currentColor" stroke="none"/>
+        <path d="M6 16 L16 13 L26 16 L16 19 Z" fill="currentColor" stroke="none" opacity=".5"/>
+      </svg>
+      <b>RIFT SHOP</b>
+    </a>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="contacts.html">Контакты</a>
+      <a href="cart.html" class="act cart-link">Корзина <span class="cnt" id="navCnt">0</span></a>
+    </nav>
+    <button class="burger" id="burger">☰</button>
+  </header>
+
+  <nav class="mob" id="mobNav">
+    <button class="close" id="mobClose">✕</button>
+    <a href="index.html">Главная</a>
+    <a href="catalog.html">Каталог</a>
+    <a href="contacts.html">Контакты</a>
+    <a href="cart.html">Корзина</a>
+  </nav>
+
+  <section>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>корзина</small>
+        <h2>Твой <span id="headQty">выбор</span></h2>
+      </div>
+
+     
+      <div class="empty-cart" id="emptyCart">
+        <div class="big">0 позиций</div>
+        <h3>Пока пусто</h3>
+        <a href="catalog.html" class="btn-dark" style="display:inline-block; padding:16px 40px; background:var(--b); color:var(--w); text-decoration:none; font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase;">В каталог</a>
+      </div>
+
+      <div class="cart-grid" id="cartGrid">
+        
+        <div id="itemsBox"></div>
+
+        
+        <div class="summary reveal">
+          <div class="s-tit"> итоги заказа</div>
+          <div class="s-row"><span>Позиций</span><span id="sCount">0</span></div>
+          <div class="s-row"><span>Стоимость</span><span id="sSum">0 ₽</span></div>
+          <div class="s-row"><span>Скидка</span><span id="sDisc">—</span></div>
+          <div class="s-row"><span>Доставка СДЭК</span><span>490 ₽</span></div>
+          <div class="s-row total"><span>Итого</span><span id="sTotal">0 ₽</span></div>
+
+          <div class="promo">
+            <input id="promoInp" type="text" placeholder="промокод">
+            <button id="promoBtn">OK</button>
+          </div>
+          <div class="promo-msg" id="promoMsg"></div>
+
+          <button class="checkout" id="checkoutBtn">Оформить заказ</button>
+          <div class="order-ok" id="orderOk">✓ Заказ принят. Перезвоним для подтверждения</div>
+
+          <div class="order-form" id="orderForm" style="display:none;">
+            <div>
+              <label for="o-name">Имя</label>
+              <input id="o-name" type="text" placeholder="Как к вам обращаться">
+              <span class="hint" data-for="o-name">Введите имя (от 2 символов)</span>
+            </div>
+            <div>
+              <label for="o-phone">Телефон</label>
+              <input id="o-phone" type="tel" placeholder="+7 (___) ___-__-__">
+              <span class="hint" data-for="o-phone">Введите телефон (от 10 цифр)</span>
+            </div>
+            <div>
+              <label for="o-addr">Адрес доставки</label>
+              <input id="o-addr" type="text" placeholder="Город, улица, дом, квартира">
+              <span class="hint" data-for="o-addr">Укажите адрес доставки</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><b>RIFT SHOP</b> · магазин</span>
+    <span>© 2026</span>
+  </footer>
+
+  <div id="toast"></div>
+
+  <script>
+    
+    const CATALOG = {
+      'Пуховик Crinkle Reps':  { price: 64900, cat: 'пуховик', sub: 'NY Down · чёрный',       img: 'img/jacket1.jpg' },
+      'Пуховик Ghost Piece':   { price: 72500, cat: 'пуховик', sub: 'монохром · тёмно-серый',  img: 'img/jacket2.jpg' },
+      'Пуховик Garment Dyed':  { price: 58400, cat: 'пуховик', sub: 'окрашенный · графит',     img: 'img/jacket3.jpg' },
+      'Пуховик David TC':      { price: 69900, cat: 'пуховик', sub: 'лон-парка · чёрный',      img: 'img/jacket4.jpg' },
+      'Пуховик Micro Yarn':    { price: 61200, cat: 'пуховик', sub: 'лёгкий · чёрный',         img: 'img/jacket5.jpg' },
+      'Кофта Garment Dyed':    { price: 21900, cat: 'кофта',   sub: 'флис · меланж',           img: 'img/sweat1.jpg' },
+      'Свитшот Compass':       { price: 24500, cat: 'кофта',   sub: 'патч-компас · чёрный',    img: 'img/sweat2.jpg' },
+      'Худи Heavy Cotton':     { price: 23400, cat: 'кофта',   sub: 'плотный флис · серый',    img: 'img/sweat3.jpg' },
+      'Кофта Zip Fleece':      { price: 27800, cat: 'кофта',   sub: 'на молнии · уголь',       img: 'img/sweat4.jpg' },
+      'Кофта Rib Knit':        { price: 19900, cat: 'кофта',   sub: 'вязаная · молочный',      img: 'img/sweat5.jpg' },
+    };
+
+    const fmt = n => n.toLocaleString('ru-RU') + ' ₽';
+    const DELIVERY = 490;
+    const PROMOS = { 'SI10': 10, 'AW15': 15 };
+
+    
+    function loadCart() {
+      try { return JSON.parse(localStorage.getItem('si_cart') || '[]'); }
+      catch { return []; }
+    }
+    function saveCart(cart) {
+      localStorage.setItem('si_cart', JSON.stringify(cart));
+      updateNavCnt();
+    }
+    function updateNavCnt() {
+      const n = loadCart().reduce((a, i) => a + i.qty, 0);
+      document.getElementById('navCnt').textContent = n;
+      document.getElementById('headQty').textContent = n ? n + ' ' + plural(n) : 'выбор';
+    }
+    function plural(n) {
+      const m10 = n % 10, m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return 'позиция';
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'позиции';
+      return 'позиций';
+    }
+
+    let promoDisc = 0;
+    let checkoutOpen = false;
+
+    
+    function render() {
+      const cart = loadCart();
+      const box = document.getElementById('itemsBox');
+      const empty = document.getElementById('emptyCart');
+      const grid = document.getElementById('cartGrid');
+
+      if (!cart.length) {
+        grid.style.display = 'none';
+        empty.style.display = 'block';
+        updateNavCnt();
+        return;
+      }
+      grid.style.display = '';
+      empty.style.display = 'none';
+
+      box.innerHTML = '';
+      cart.forEach((row, i) => {
+        const p = CATALOG[row.name] || { price: 0, cat: '', sub: '', img: '' };
+        const el = document.createElement('div');
+        el.className = 'c-item';
+        el.innerHTML = `
+          <div class="c-ph">
+            <img src="${p.img}" alt="${row.name}" loading="lazy"
+                 onerror="this.parentElement.classList.add('nopic'); this.remove();">
+          </div>
+          <div class="c-info">
+            <b>${row.name}</b>
+            <div class="sub">${p.cat} · ${p.sub}</div>
+            <div class="one">${fmt(p.price)} / шт</div>
+            <div class="qty">
+              <button data-a="minus" data-i="${i}" aria-label="Меньше">−</button>
+              <span>${row.qty}</span>
+              <button data-a="plus" data-i="${i}" aria-label="Больше">+</button>
+            </div>
+          </div>
+          <div class="c-right">
+            <div class="c-sum">${fmt(p.price * row.qty)}</div>
+            <button class="c-del" data-a="del" data-i="${i}">удалить</button>
+          </div>`;
+        box.appendChild(el);
+      });
+
+      recalc();
+      updateNavCnt();
+    }
+
+    
+    function recalc() {
+      const cart = loadCart();
+      let sum = 0, count = 0;
+      cart.forEach(r => {
+        const p = CATALOG[r.name];
+        sum += (p ? p.price : 0) * r.qty;
+        count += r.qty;
+      });
+      const discSum = Math.round(sum * promoDisc / 100);
+      const delivery = sum > 100000 ? 0 : DELIVERY; // бесплатная доставка от 100 000 ₽
+      document.getElementById('sCount').textContent = count + ' ' + plural(count);
+      document.getElementById('sSum').textContent = fmt(sum);
+      document.getElementById('sDisc').textContent = promoDisc ? '−' + promoDisc + '% (' + fmt(discSum) + ')' : '—';
+      const rows = document.querySelectorAll('.s-row');
+      rows[3].querySelector('span:last-child').textContent = delivery ? fmt(delivery) : 'бесплатно';
+      document.getElementById('sTotal').textContent = fmt(sum - discSum + delivery);
+    }
+
+    
+    document.getElementById('itemsBox').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const cart = loadCart();
+      const i = +btn.dataset.i;
+      if (btn.dataset.a === 'plus') cart[i].qty++;
+      if (btn.dataset.a === 'minus') {
+        cart[i].qty--;
+        if (cart[i].qty <= 0) return removeRow(btn, cart, i);
+      }
+      if (btn.dataset.a === 'del') return removeRow(btn, cart, i);
+      saveCart(cart);
+      render();
+    });
+
+    function removeRow(btn, cart, i) {
+      const row = btn.closest('.c-item');
+      row.classList.add('gone');
+      setTimeout(() => {
+        cart.splice(i, 1);
+        saveCart(cart);
+        render();
+        toast(cart.length ? 'Товар удалён из корзины' : 'Корзина пуста');
+      }, 380);
+    }
+
+    
+    document.getElementById('promoBtn').onclick = () => {
+      const inp = document.getElementById('promoInp');
+      const msg = document.getElementById('promoMsg');
+      const code = inp.value.trim().toUpperCase();
+      if (PROMOS[code]) {
+        promoDisc = PROMOS[code];
+        msg.textContent = 'Промокод применён: −' + promoDisc + '%';
+        msg.className = 'promo-msg ok';
+        inp.classList.remove('err');
+      } else {
+        promoDisc = 0;
+        msg.textContent = 'Такого промокода нет';
+        msg.className = 'promo-msg err';
+        inp.classList.add('err');
+      }
+      recalc();
+    };
+    document.getElementById('promoInp').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('promoBtn').click(); }
+    });
+
+  
+    document.getElementById('checkoutBtn').onclick = () => {
+      const cart = loadCart();
+      if (!cart.length) return;
+      const form = document.getElementById('orderForm');
+      const ok = document.getElementById('orderOk');
+      if (!checkoutOpen) {
+        checkoutOpen = true;
+        form.style.display = 'grid';
+        document.getElementById('checkoutBtn').textContent = 'Подтвердить заказ';
+        document.getElementById('o-name').focus();
+        return;
+      }
+     
+      let valid = true;
+      function mark(id, cond) {
+        const inp = document.getElementById(id);
+        inp.classList.toggle('err', !cond);
+        document.querySelector(`.hint[data-for="${id}"]`).classList.toggle('show', !cond);
+        if (!cond) valid = false;
+      }
+      mark('o-name', document.getElementById('o-name').value.trim().length >= 2);
+      mark('o-phone', document.getElementById('o-phone').value.replace(/\D/g, '').length >= 10);
+      mark('o-addr', document.getElementById('o-addr').value.trim().length >= 5);
+      if (!valid) return;
+
+      ok.classList.add('show');
+      form.style.display = 'none';
+      document.getElementById('checkoutBtn').style.display = 'none';
+      localStorage.removeItem('si_cart');
+      updateNavCnt();
+      toast('Заказ <b>STONE ISLAND</b> принят ✓');
+    };
+
+    
+    let toastTimer;
+    function toast(text) {
+      const t = document.getElementById('toast');
+      t.innerHTML = text;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+  
+    const mobNav = document.getElementById('mobNav');
+    document.getElementById('burger').onclick = () => mobNav.classList.add('open');
+    document.getElementById('mobClose').onclick = () => mobNav.classList.remove('open');
+    mobNav.querySelectorAll('a').forEach(a => a.onclick = () => mobNav.classList.remove('open'));
+
+    
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); }
+    }), { threshold: .1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    
+    window.addEventListener('storage', updateNavCnt);
+
+    render();
+  </script>
+
+</body>
+</html>

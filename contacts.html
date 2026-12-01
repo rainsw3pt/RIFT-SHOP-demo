@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Контакты — RIFT SHOP</title>
+  <style>
+    :root {
+      --w: #ffffff;
+      --b: #0a0a0a;
+      --g: #8a8a8a;
+      --line: #0a0a0a1a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--w);
+      color: var(--b);
+      line-height: 1.55;
+      overflow-x: hidden;
+      animation: pageIn .7s ease both;
+    }
+    @keyframes pageIn { from { opacity: 0; } }
+    ::selection { background: var(--b); color: var(--w); }
+    .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    section { padding: 80px 6vw; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      position: sticky;
+      top: 0; z-index: 60;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--b); }
+    .brand svg { width: 26px; height: 26px; }
+    .brand b { font-size: 17px; letter-spacing: 4px; font-weight: 800; }
+    nav { display: flex; gap: 30px; }
+    nav a {
+      color: var(--g);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding-bottom: 3px;
+      border-bottom: 1.5px solid transparent;
+      transition: .2s;
+    }
+    nav a:hover { color: var(--b); }
+    nav a.act { color: var(--b); border-color: var(--b); }
+    .burger { display: none; background: none; border: 1px solid var(--b); width: 44px; height: 40px; font-size: 17px; }
+
+    .head { margin-bottom: 50px; }
+    .head small { font-family: 'Consolas', monospace; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--g); }
+    .head h2 { font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; text-transform: uppercase; line-height: 1.05; margin-top: 10px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 70px;
+      align-items: start;
+    }
+
+    
+    .row {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: baseline;
+    }
+    .row b { font-size: 16px; letter-spacing: 1px; }
+    .row span { color: var(--g); font-size: 15px; text-align: right; }
+    .row a { color: var(--b); text-decoration: none; border-bottom: 1.5px solid var(--b); transition: .2s; }
+    .row a:hover { color: var(--g); border-color: var(--g); }
+
+    
+    .map {
+      height: 380px;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 39px, #e4e4e4 39px 40px),
+        repeating-linear-gradient(90deg, transparent 0 39px, #e4e4e4 39px 40px),
+        #fafafa;
+      position: relative;
+      border: 1px solid var(--line);
+    }
+    .map .pin {
+      position: absolute;
+      left: 50%; top: 44%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .map .pin::before {
+      content: "";
+      display: block;
+      width: 16px; height: 16px;
+      margin: 0 auto;
+      background: var(--b);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0 rgba(10,10,10,.25); }
+      70%  { box-shadow: 0 0 0 22px rgba(10,10,10,0); }
+      100% { box-shadow: 0 0 0 0 rgba(10,10,10,0); }
+    }
+    .map .pin span {
+      display: block;
+      margin-top: 10px;
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--g);
+    }
+    .map-note { font-size: 13px; color: var(--g); margin-top: 14px; }
+
+    
+    form {
+      background: var(--b);
+      color: var(--w);
+      padding: 42px;
+      display: grid;
+      gap: 20px;
+    }
+    .f-tit { font-size: 22px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .f-sub { font-size: 13px; color: #9a9a9a; margin-top: -8px; }
+    label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #9a9a9a; }
+    input, textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid #ffffff30;
+      color: var(--w);
+      font-size: 17px;
+      padding: 10px 2px;
+      outline: none;
+      font-family: inherit;
+      transition: .2s;
+      resize: vertical;
+    }
+    input:focus, textarea:focus { border-color: var(--w); }
+    input.err { border-color: #ff6b6b; }
+    .hint { font-size: 12px; color: #ff8f8f; display: none; }
+    .hint.show { display: block; }
+    button.send {
+      background: var(--w);
+      color: var(--b);
+      border: none;
+      padding: 17px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: .25s;
+      justify-self: start;
+      padding-inline: 44px;
+    }
+    button.send:hover { background: #dcdcdc; }
+    .ok { font-size: 14px; color: #dcdcdc; display: none; }
+    .ok.show { display: block; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1); }
+    .reveal.vis { opacity: 1; transform: none; }
+    .d1 { transition-delay: .1s; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 30px 6vw;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--g);
+      letter-spacing: 1px;
+    }
+    footer b { color: var(--b); letter-spacing: 4px; }
+
+    nav.mob {
+      display: none;
+      position: fixed; inset: 0;
+      background: var(--w);
+      z-index: 90;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    nav.mob.open { display: flex; }
+    nav.mob a { color: var(--b); text-decoration: none; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    nav.mob .close { position: absolute; top: 26px; right: 26px; font-size: 28px; background: none; border: none; }
+
+    @media (max-width: 840px) {
+      nav { display: none; }
+      .burger { display: block; }
+      .grid { grid-template-columns: 1fr; gap: 50px; }
+      .map { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="16" cy="16" r="13"/>
+        <path d="M16 6 L19 16 L16 26 L13 16 Z" fill="currentColor" stroke="none"/>
+        <path d="M6 16 L16 13 L26 16 L16 19 Z" fill="currentColor" stroke="none" opacity=".5"/>
+      </svg>
+      <b>RIFT SHOP</b>
+    </a>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html">Каталог</a>
+      <a href="contacts.html" class="act">Контакты</a>
+      <a href="cart.html">Корзина <span class="cnt" style="position:absolute; top:-8px; right:-14px; min-width:18px; height:18px; border-radius:9px; background:var(--b); color:var(--w); font-size:10px; display:grid; place-items:center; padding:0 4px; font-family:'Consolas',monospace;" id="navCnt">0</span></a>
+    </nav>
+    <button class="burger" id="burger">☰</button>
+  </header>
+
+  <nav class="mob" id="mobNav">
+    <button class="close" id="mobClose">✕</button>
+    <a href="index.html">Главная</a>
+    <a href="catalog.html">Каталог</a>
+    <a href="contacts.html">Контакты</a>
+  </nav>
+
+  <section>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>03 — контакты</small>
+        <h2>Магазин<br>и доставка</h2>
+      </div>
+
+      <div class="grid">
+        <div class="reveal">
+          <div class="row"><b>Адрес</b><span>г. Челябинск, ул. Каслинская, 12<br>вход с торца здания</span></div>
+          <div class="row"><b>Часы работы</b><span class="mono">пн–сб: 10:00 — 20:00<br>вс: 11:00 — 18:00</span></div>
+          <div class="row"><b>Телефон</b><span><a href="tel:+79000000000">+7 (900) 000-00-00</a></span></div>
+          <div class="row"><b>Мессенджеры</b><span><a href="https://t.me/имя_магазина" target="_blank" rel="noopener">Telegram</a> · <a href="https://wa.me/79000000000" target="_blank" rel="noopener">WhatsApp</a></span></div>
+          <div class="row"><b>Почта</b><span><a href="mailto:shop@stone-island.ru">shop@stone-island.ru</a></span></div>
+          <div class="row"><b>Доставка</b><span>СДЭК и Почта России · 2–5 дней<br>примерка перед оплатой</span></div>
+        </div>
+
+        <div class="reveal d1">
+          <div class="map">
+            <div class="pin"><span>мы здесь</span></div>
+          </div>
+          <p class="map-note">Ближайшая остановка — «Каслинская», 4 минуты пешком. Парковка вдоль здания, 6 мест.</p>
+
+          <form id="cform" style="margin-top:36px;" novalidate>
+            <div class="f-tit">Написать нам</div>
+            <div class="f-sub">ответим в течение рабочего дня</div>
+            <div>
+              <label for="c-name">Имя</label>
+              <input id="c-name" type="text" placeholder="Как к вам обращаться">
+              <span class="hint" data-for="c-name">Введите имя (от 2 символов)</span>
+            </div>
+            <div>
+              <label for="c-mail">Телефон или почта</label>
+              <input id="c-mail" type="text" placeholder="+7 (___) ___-__-__ или e-mail">
+              <span class="hint" data-for="c-mail">Оставьте телефон (10 цифр) или e-mail</span>
+            </div>
+            <div>
+              <label for="c-msg">Сообщение</label>
+              <textarea id="c-msg" rows="3" placeholder="Вопрос о наличии, размере или заказе"></textarea>
+            </div>
+            <button class="send" type="submit">Отправить</button>
+            <div class="ok" id="cOk">✓ Сообщение отправлено — ответим в рабочее время</div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><b>RIFT SHOP</b> · магазин</span>
+    <span>© 2026</span>
+  </footer>
+
+  <script>
+   
+    const mobNav = document.getElementById('mobNav');
+    document.getElementById('burger').onclick = () => mobNav.classList.add('open');
+    document.getElementById('mobClose').onclick = () => mobNav.classList.remove('open');
+    mobNav.querySelectorAll('a').forEach(a => a.onclick = () => mobNav.classList.remove('open'));
+
+    
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); }
+    }), { threshold: .1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    
+    document.getElementById('cform').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('c-name');
+      const mail = document.getElementById('c-mail');
+      const digits = mail.value.replace(/\D/g, '');
+      const okName = name.value.trim().length >= 2;
+      const okMail = digits.length >= 10 || /^\S+@\S+\.\S+$/.test(mail.value.trim());
+      function mark(input, ok) {
+        input.classList.toggle('err', !ok);
+        document.querySelector(`.hint[data-for="${input.id}"]`).classList.toggle('show', !ok);
+      }
+      mark(name, okName);
+      mark(mail, okMail);
+      if (okName && okMail) {
+        document.getElementById('cOk').classList.add('show');
+        e.target.querySelectorAll('input, textarea').forEach(i => i.value = '');
+        setTimeout(() => document.getElementById('cOk').classList.remove('show'), 5000);
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог — RIFT SHOP</title>
+  <style>
+    :root {
+      --w: #ffffff;
+      --b: #0a0a0a;
+      --g: #8a8a8a;
+      --line: #0a0a0a1a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--w);
+      color: var(--b);
+      line-height: 1.55;
+      overflow-x: hidden;
+      animation: pageIn .7s ease both;
+    }
+    @keyframes pageIn { from { opacity: 0; } }
+    ::selection { background: var(--b); color: var(--w); }
+    section { padding: 80px 6vw; }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    
+    header {
+      position: sticky;
+      top: 0; z-index: 60;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--b); }
+    .brand svg { width: 26px; height: 26px; }
+    .brand b { font-size: 17px; letter-spacing: 4px; font-weight: 800; }
+    nav { display: flex; gap: 30px; }
+    nav a {
+      color: var(--g);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding-bottom: 3px;
+      border-bottom: 1.5px solid transparent;
+      transition: .2s;
+    }
+    nav a:hover { color: var(--b); }
+    nav a.act { color: var(--b); border-color: var(--b); }
+    .burger { display: none; background: none; border: 1px solid var(--b); width: 44px; height: 40px; font-size: 17px; }
+
+    .head { margin-bottom: 40px; }
+    .head small { font-family: 'Consolas', monospace; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--g); }
+    .head h2 { font-size: clamp(36px, 5.4vw, 64px); font-weight: 800; text-transform: uppercase; line-height: 1.05; margin-top: 10px; }
+
+    
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 40px; }
+    .filters button {
+      padding: 11px 26px;
+      background: transparent;
+      border: 1px solid var(--b);
+      color: var(--b);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: .22s;
+      font-family: inherit;
+    }
+    .filters button.on, .filters button:hover { background: var(--b); color: var(--w); }
+
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 34px 24px;
+    }
+    .card { position: relative; }
+    .card.hide { display: none; }
+
+    
+    .ph {
+      height: 340px;
+      background: #efefef;
+      position: relative;
+      overflow: hidden;
+    }
+    .ph img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(1) contrast(1.05);
+      transition: transform .7s cubic-bezier(.2,.7,.3,1), filter .4s;
+    }
+    
+    .ph.nopic {
+      background: radial-gradient(ellipse at 45% 60%, #4a4a4a, #101010 72%);
+    }
+    .ph.nopic::after {
+      content: "stone island";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: 'Consolas', monospace;
+      font-size: 13px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: #ffffff4d;
+    }
+    .card:hover .ph img { transform: scale(1.06); filter: grayscale(1) invert(.94); }
+
+    
+    .flash {
+      position: absolute; inset: 0;
+      background: var(--w);
+      z-index: 2;
+      transform: translateY(101%);
+      transition: transform .45s cubic-bezier(.76,0,.24,1);
+    }
+    .card:hover .flash { transform: translateY(0); }
+    .quick {
+      position: absolute; inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      opacity: 0;
+      transition: .3s .15s;
+    }
+    .card:hover .quick { opacity: 1; }
+    .quick .q-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .quick .q-btn {
+      padding: 12px 30px;
+      border: 1px solid var(--b);
+      background: transparent;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: .2s;
+      font-family: inherit;
+    }
+    .quick .q-btn:hover { background: var(--b); color: var(--w); }
+
+   
+    .cat-tag {
+      position: absolute;
+      top: 14px; left: 14px;
+      z-index: 3;
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: var(--b);
+      color: var(--w);
+      padding: 5px 12px;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 14px 2px;
+      border-bottom: 1px solid var(--line);
+    }
+    .meta b { font-size: 15px; letter-spacing: 1px; }
+    .meta span { font-family: 'Consolas', monospace; font-size: 14px; color: var(--g); }
+    .card .sub { font-size: 13px; color: var(--g); margin-top: 6px; }
+
+    .empty { text-align: center; color: var(--g); padding: 60px 0; display: none; }
+
+    
+    #toast {
+      position: fixed;
+      bottom: 26px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--b);
+      color: var(--w);
+      padding: 14px 28px;
+      font-size: 14px;
+      opacity: 0;
+      transition: .35s;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1); }
+    .reveal.vis { opacity: 1; transform: none; }
+    .d1 { transition-delay: .08s; } .d2 { transition-delay: .16s; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 30px 6vw;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--g);
+      letter-spacing: 1px;
+    }
+    footer b { color: var(--b); letter-spacing: 4px; }
+
+    nav.mob {
+      display: none;
+      position: fixed; inset: 0;
+      background: var(--w);
+      z-index: 90;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    nav.mob.open { display: flex; }
+    nav.mob a { color: var(--b); text-decoration: none; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    nav.mob .close { position: absolute; top: 26px; right: 26px; font-size: 28px; background: none; border: none; }
+
+    @media (max-width: 840px) {
+      nav { display: none; }
+      .burger { display: block; }
+      .ph { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="16" cy="16" r="13"/>
+        <path d="M16 6 L19 16 L16 26 L13 16 Z" fill="currentColor" stroke="none"/>
+        <path d="M6 16 L16 13 L26 16 L16 19 Z" fill="currentColor" stroke="none" opacity=".5"/>
+      </svg>
+      <b>RIFT SHOP</b>
+    </a>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a href="catalog.html" class="act">Каталог</a>
+      <a href="contacts.html">Контакты</a>
+      <a href="cart.html">Корзина <span class="cnt" style="position:absolute; top:-8px; right:-14px; min-width:18px; height:18px; border-radius:9px; background:var(--b); color:var(--w); font-size:10px; display:grid; place-items:center; padding:0 4px; font-family:'Consolas',monospace;" id="navCnt">0</span></a>
+    </nav>
+    <button class="burger" id="burger">☰</button>
+  </header>
+
+  <nav class="mob" id="mobNav">
+    <button class="close" id="mobClose">✕</button>
+    <a href="index.html">Главная</a>
+    <a href="catalog.html">Каталог</a>
+    <a href="contacts.html">Контакты</a>
+  </nav>
+
+  <section>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>каталог · aw26</small>
+        <h2>Пуховики<br>и кофты</h2>
+      </div>
+
+      <div class="filters reveal">
+        <button class="on" data-f="all">Все</button>
+        <button data-f="jacket">Пуховики</button>
+        <button data-f="sweat">Кофты</button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty">В этой категории пока пусто</div>
+    </div>
+  </section>
+
+  <footer>
+    <span><b>RIFT SHOP</b> · магазин</span>
+    <span>© 2026</span>
+  </footer>
+
+  <div id="toast"></div>
+
+  <script>
+    const ITEMS = [
+      { cat: 'jacket', name: 'Пуховик Crinkle Reps',    price: '64 900 ₽', sub: 'NY Down · чёрный',        img: 'images/jacket1.jpeg' },
+      { cat: 'jacket', name: 'Пуховик Ghost Piece',     price: '72 500 ₽', sub: 'монохром · тёмно-серый',  img: 'images/jacket2.webp' },
+      { cat: 'jacket', name: 'Пуховик Garment Dyed',    price: '58 400 ₽', sub: 'окрашенный · графит',     img: 'images/jacket3.webp' },
+      { cat: 'jacket', name: 'Пуховик David TC',        price: '69 900 ₽', sub: 'лон-парка · чёрный',      img: 'images/jacket4.jpg' },
+      { cat: 'jacket', name: 'Пуховик Micro Yarn',      price: '61 200 ₽', sub: 'лёгкий · чёрный',         img: 'images/jacket5.jpg' },
+      { cat: 'sweat',  name: 'Кофта Garment Dyed',      price: '21 900 ₽', sub: 'флис · серый',           img: 'images/sweat1.png' },
+      { cat: 'sweat',  name: 'Свитшот Compass',         price: '24 500 ₽', sub: 'патч-компас · чёрный',    img: 'images/sweat2.webp' },
+      { cat: 'sweat',  name: 'Худи Heavy Cotton',       price: '23 400 ₽', sub: 'плотный флис · серый',    img: 'images/sweat3.jpg' },
+      { cat: 'sweat',  name: 'Кофта Zip Fleece',        price: '27 800 ₽', sub: 'на молнии · уголь',       img: 'images/sweat4.jpeg' },
+      { cat: 'sweat',  name: 'Кофта Rib Knit',          price: '19 900 ₽', sub: 'вязаная · белый',      img: 'images/sweat5.webp' },
+    ];
+
+    const grid = document.getElementById('grid');
+    ITEMS.forEach((it, i) => {
+      const d = document.createElement('div');
+      d.className = 'card reveal' + (i % 3 === 1 ? ' d1' : i % 3 === 2 ? ' d2' : '');
+      d.dataset.cat = it.cat;
+      d.innerHTML = `
+        <div class="ph">
+          <img src="${it.img}" alt="${it.name}" loading="lazy"
+               onerror="this.parentElement.classList.add('nopic'); this.remove();">
+          <div class="flash"></div>
+          <div class="quick">
+            <div class="q-title">${it.name}</div>
+            <button class="q-btn">В корзину</button>
+          </div>
+          <span class="cat-tag">${it.cat === 'jacket' ? 'пуховик' : 'кофта'}</span>
+        </div>
+        <div class="meta"><b>${it.name}</b><span>${it.price}</span></div>
+        <div class="sub">${it.sub}</div>`;
+            d.querySelector('.q-btn').onclick = e => {
+        e.stopPropagation();
+        const cart = JSON.parse(localStorage.getItem('si_cart') || '[]');
+        const row = cart.find(r => r.name === it.name);
+        row ? row.qty++ : cart.push({ name: it.name, qty: 1 });
+        localStorage.setItem('si_cart', JSON.stringify(cart));
+        toast('«' + it.name + '» в корзине · всего ' + cart.reduce((a, r) => a + r.qty, 0) + ' шт');
+      };
+
+      grid.appendChild(d);
+    });
+
+    
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); }
+    }), { threshold: .08 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.filters button').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        const f = btn.dataset.f;
+        let shown = 0;
+        document.querySelectorAll('.card').forEach(c => {
+          const ok = f === 'all' || c.dataset.cat === f;
+          c.classList.toggle('hide', !ok);
+          if (ok) shown++;
+        });
+        document.getElementById('empty').style.display = shown ? 'none' : 'block';
+      };
+    });
+
+    
+    let toastTimer;
+    function toast(text) {
+      const t = document.getElementById('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    
+    const mobNav = document.getElementById('mobNav');
+    document.getElementById('burger').onclick = () => mobNav.classList.add('open');
+    document.getElementById('mobClose').onclick = () => mobNav.classList.remove('open');
+    mobNav.querySelectorAll('a').forEach(a => a.onclick = () => mobNav.classList.remove('open'));
+  </script>
+
+</body>
+</html>
